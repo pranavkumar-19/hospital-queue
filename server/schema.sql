@@ -1,0 +1,31 @@
+PRAGMA foreign_keys=ON;
+CREATE TABLE IF NOT EXISTS doctors (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, department TEXT NOT NULL, prefix TEXT UNIQUE NOT NULL,
+ avg INTEGER NOT NULL CHECK(avg BETWEEN 1 AND 180), available INTEGER NOT NULL DEFAULT 1,
+ daily_limit INTEGER NOT NULL CHECK(daily_limit BETWEEN 1 AND 999)
+);
+CREATE TABLE IF NOT EXISTS patients (
+ id INTEGER PRIMARY KEY, name TEXT NOT NULL, phone TEXT NOT NULL, age INTEGER NOT NULL
+);
+CREATE INDEX IF NOT EXISTS patients_phone ON patients(phone);
+CREATE TABLE IF NOT EXISTS appointments (
+ id INTEGER PRIMARY KEY, doctor INTEGER NOT NULL REFERENCES doctors(id), patient INTEGER NOT NULL REFERENCES patients(id),
+ phone TEXT NOT NULL, day TEXT NOT NULL, slot TEXT NOT NULL, reason TEXT NOT NULL, status TEXT DEFAULT 'Booked',
+ UNIQUE(doctor,day,slot), UNIQUE(doctor,day,phone)
+);
+CREATE TABLE IF NOT EXISTS appointment_links (appointment INTEGER PRIMARY KEY REFERENCES appointments(id), access_key TEXT UNIQUE NOT NULL);
+CREATE TABLE IF NOT EXISTS tokens (
+ id INTEGER PRIMARY KEY, doctor INTEGER NOT NULL REFERENCES doctors(id), patient INTEGER NOT NULL REFERENCES patients(id),
+ phone TEXT NOT NULL, reason TEXT NOT NULL, day TEXT NOT NULL, seq INTEGER NOT NULL, code TEXT NOT NULL,
+ secret TEXT UNIQUE NOT NULL, cancel_key TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'Waiting', priority INTEGER NOT NULL DEFAULT 0,
+ slot TEXT, rank INTEGER NOT NULL, appointment INTEGER UNIQUE REFERENCES appointments(id),
+ created INTEGER NOT NULL, called INTEGER, completed INTEGER, UNIQUE(doctor,day,seq)
+);
+
+CREATE UNIQUE INDEX IF NOT EXISTS current_doctor ON tokens(doctor) WHERE status IN ('Called','In consultation');
+CREATE TABLE IF NOT EXISTS staff_users (id INTEGER PRIMARY KEY, username TEXT UNIQUE NOT NULL, hash TEXT NOT NULL, role TEXT NOT NULL, doctor INTEGER REFERENCES doctors(id));
+CREATE TABLE IF NOT EXISTS audit_log (id INTEGER PRIMARY KEY, staff INTEGER REFERENCES staff_users(id), token INTEGER REFERENCES tokens(id), action TEXT NOT NULL, note TEXT NOT NULL, created INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS alerts (token INTEGER REFERENCES tokens(id), kind TEXT, PRIMARY KEY(token,kind));
+
+CREATE TABLE IF NOT EXISTS arrivals (token INTEGER PRIMARY KEY REFERENCES tokens(id), arrived INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS doctor_delays (doctor INTEGER PRIMARY KEY REFERENCES doctors(id), until_ms INTEGER NOT NULL);

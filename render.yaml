@@ -1,0 +1,31 @@
+services:
+  - type: web
+    name: queueless
+    runtime: node
+    plan: starter
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm run seed && npm start
+    healthCheckPath: /api/doctors
+    disk:
+      name: queue-data
+      mountPath: /var/data/queueless
+      sizeGB: 1
+    envVars:
+      - key: NODE_VERSION
+        value: 24.22.3
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_PATH
+        value: /var/data/queueless/queue.sqlite
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CLINIC_TZ
+        value: Asia/Kolkata
+      - key: TRUST_PROXY
+        value: "1"
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: RECEPTION_PASSWORD
+        sync: false
+      - key: DOCTOR_PASSWORD
+        sync: false
