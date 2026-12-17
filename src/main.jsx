@@ -138,7 +138,7 @@ function Home({ data, error, connected }) {
         </div>
         <div className="heroArt">
           <div className="artHalo" />
-          <img src="/clinic.svg" alt="" />
+          <img src={import.meta.env.BASE_URL + "clinic.svg"} alt="" />
           <span className="artLabel">
             <HeartPulse size={16} />
             {t("Outpatient department", "வெளிநோயாளர் பிரிவு")}
@@ -200,7 +200,7 @@ function Home({ data, error, connected }) {
             <article className="doctorCard" key={d.id}>
               <div className="doctorTop">
                 <img
-                  src={"/doctor" + [2, 1, 4, 3][(d.id - 1) % 4] + ".svg"}
+                  src={import.meta.env.BASE_URL + "doctor" + [2, 1, 4, 3][(d.id - 1) % 4] + ".svg"}
                   alt=""
                 />
                 <div>
